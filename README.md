@@ -1,99 +1,164 @@
 # SVG Vectorizer
 
-Herramienta web profesional para convertir imágenes bitmap (PNG, JPG, etc.) a SVG vectorial con curvas ultra-suaves y opciones avanzadas de color.
+Professional web tool to convert bitmap images (PNG, JPG, etc.) to vector SVG with ultra-smooth curves and advanced color options.
 
-## Características
+## Features
 
-### Vectorización de Alta Calidad
-- **Pipeline de 3 pasos**: Pre-procesamiento → Vectorización → Post-procesamiento
-- **Curvas ultra-suaves**: Elimina completamente escalones y pixelación
-- **Upscaling inteligente**: Escala 2x con Lanczos3 para mejor calidad
-- **Blur gaussiano**: Suavizado agresivo antes de vectorizar
+### High-Quality Vectorization
+- **3-step pipeline**: Pre-processing → Vectorization → Post-processing
+- **Ultra-smooth curves**: Completely eliminates jagged edges and pixelation
+- **Smart upscaling**: 2x scaling with Lanczos3 for better quality
+- **Gaussian blur**: Aggressive smoothing before vectorization
 
-### Modos de Color
-- **Monocromo**: Convierte a un solo color personalizable
-- **Paleta de colores**: 2-32 colores con detección automática
-  - Mínimo (2): Simplificación máxima
-  - Varios (8-16): Balance entre detalle y simplicidad
-  - Todos (32): Máxima fidelidad
+### Color Modes
+- **Monochrome**: Convert to a single customizable color
+- **Color palette**: 2-32 colors with automatic detection
+  - Minimum (2): Maximum simplification
+  - Several (8-16): Balance between detail and simplicity
+  - All (32): Maximum fidelity
 
-### Controles Avanzados
-- **Threshold**: Control de nivel de detalle (0-255)
-- **Turd Size**: Eliminación de áreas pequeñas/ruido
-- **Suavizado**: Ajuste de curvas bezier (0-15)
-- **Número de colores**: Slider dinámico para paleta
+### Advanced Controls
+- **Threshold**: Detail level control (0-255)
+- **Turd Size**: Remove small areas/noise
+- **Smoothing**: Bezier curve adjustment (0-15)
+- **Number of colors**: Dynamic slider for palette
 
-## Tecnologías
+## Technologies
 
-- **Next.js 16**: Framework React con App Router
-- **TypeScript**: Tipado estático
-- **Tailwind CSS 4**: Estilos modernos
-- **Sharp**: Procesamiento de imágenes de alto rendimiento
-- **ImageTracerJS**: Vectorización JavaScript pura (compatible con Vercel)
+- **Next.js 16**: React framework with App Router
+- **TypeScript**: Static typing
+- **Tailwind CSS 4**: Modern styling
+- **Sharp**: High-performance image processing
+- **ImageTracerJS**: Pure JavaScript vectorization (Vercel compatible)
 
-## Instalación Local
+## Local Installation
 
 ```bash
-# Clonar repositorio
-git clone <url-del-repo>
+# Clone repository
+git clone <repo-url>
 cd svg-vectorizer
 
-# Instalar dependencias
+# Install dependencies
 npm install
 
-# Ejecutar en desarrollo
+# Run in development
 npm run dev
 
-# Abrir navegador en http://localhost:3000
+# Open browser at http://localhost:3000
 ```
 
-## Uso
+## Usage
 
-1. **Subir imagen**: Arrastra o selecciona una imagen (PNG, JPG, etc.)
-2. **Configurar opciones**:
-   - Selecciona modo: Monocromo o Paleta
-   - Ajusta suavizado según necesites
-   - Configura número de colores (si usas paleta)
-3. **Vectorizar**: Click en "Vectorizar Imagen"
-4. **Descargar**: Click en "Descargar SVG"
+1. **Upload image**: Drag or select an image (PNG, JPG, etc.)
+2. **Configure options**:
+   - Select mode: Monochrome or Palette
+   - Adjust smoothing as needed
+   - Configure number of colors (if using palette)
+3. **Vectorize**: Click "Vectorize Image"
+4. **Download**: Click "Download SVG"
 
-## Deployment en Vercel
+## Deployment on Vercel
 
-### Opción 1: Deploy con CLI
+### Option 1: Deploy with CLI
 
 ```bash
-# Instalar Vercel CLI
+# Install Vercel CLI
 npm install -g vercel
 
-# Hacer login
+# Login
 vercel login
 
 # Deploy
 vercel
 
-# Deploy a producción
+# Deploy to production
 vercel --prod
 ```
 
-### Opción 2: Deploy desde GitHub
+### Option 2: Deploy from GitHub
 
-1. Sube el código a GitHub
-2. Importa el proyecto en [vercel.com](https://vercel.com)
-3. Vercel detectará automáticamente Next.js
-4. Click en "Deploy"
+1. Push code to GitHub
+2. Import project at [vercel.com](https://vercel.com)
+3. Vercel will automatically detect Next.js
+4. Click "Deploy"
 
-### Variables de Entorno
+### Environment Variables
 
-No se requieren variables de entorno especiales.
+No special environment variables required.
 
-## Optimizaciones para Vercel
+## Vercel Optimizations
 
-- ✅ Sin dependencias nativas (solo JavaScript puro)
-- ✅ Sharp optimizado para serverless
-- ✅ ImageTracerJS compatible con edge functions
-- ✅ Build time optimization automática
-- ✅ Sin configuración adicional necesaria
+- ✅ No native dependencies (pure JavaScript only)
+- ✅ Sharp optimized for serverless
+- ✅ ImageTracerJS compatible with edge functions
+- ✅ Automatic build time optimization
+- ✅ No additional configuration needed
 
-## Licencia
+## Processing Algorithm
+
+### 1. Pre-processing (Sharp)
+```typescript
+- Upscale 2x with Lanczos3
+- Gaussian blur (sigma=8)
+- High-quality PNG conversion
+```
+
+### 2. Vectorization (ImageTracer)
+```typescript
+- Line threshold: 2 (maximum simplification)
+- Quad spline threshold: 8-12 (ultra-smooth curves)
+- Color sampling: deterministic
+- Path omit: 25 (remove noise)
+```
+
+### 3. Post-processing
+```typescript
+- SVG path simplification
+- Decimal precision reduction
+- Color optimization
+```
+
+## Project Structure
+
+```
+svg-vectorizer/
+├── app/
+│   ├── api/
+│   │   └── vectorize/
+│   │       └── route.ts          # Vectorization API endpoint
+│   ├── layout.tsx                # Main layout
+│   └── page.tsx                  # User interface
+├── public/                       # Static files
+├── types/                        # TypeScript declarations
+├── package.json                  # Dependencies
+├── tsconfig.json                 # TypeScript config
+└── tailwind.config.ts            # Tailwind config
+```
+
+## Limits and Considerations
+
+- **Maximum size**: Depends on Vercel plan (10MB body size on free tier)
+- **Timeout**: 10s on Hobby, 60s on Pro
+- **Memory**: 1GB on Hobby, 3GB on Pro
+- **Complexity**: Very complex images may take longer
+
+## Future Improvements
+
+- [ ] Batch processing (multiple images)
+- [ ] Predefined presets (Logo, Illustration, Photo)
+- [ ] Real-time preview
+- [ ] Side-by-side comparison
+- [ ] Export as PNG from SVG
+- [ ] Conversion history
+
+## License
 
 MIT
+
+## Author
+
+Built with Claude Code
+
+## Support
+
+To report issues or suggestions, open an issue in the repository.
